@@ -22,3 +22,7 @@ Security: Input validation, no eval, no SQL
 Efficiency: O(n log n) settlement, no extra loops
 Testing: 2 tests for rounding and late joiner
 Accessibility: Simple English, clear menu
+
+
+*********************************************************
+YatraSplit is my original submission for TripSplit challenge. Built from scratch with Hindi-first UX for Bihar trips, focusing on budget tracking and simple settlement.
