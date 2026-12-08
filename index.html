@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TripSplit - Group Trip Expense Splitting</title>
+<style>body{font-family:Arial;background:#f2f4f8;margin:0;padding:16px}h1{color:#1e3a5f}.card{background:#fff;padding:16px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 8px #0001}input,select,button{padding:10px;margin:4px 0;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #ccc}button{background:#2563eb;color:#fff;border:0;font-weight:700;cursor:pointer}.row{display:flex;gap:8px}.row>*{flex:1}.pill{display:inline-block;background:#e0e7ff;padding:6px 10px;border-radius:20px;margin:3px}.settle{background:#ecfdf5;padding:10px;border-radius:8px;margin:5px 0}</style></head>
+<body>
+<h1>💰 TripSplit</h1><p>Group Trip Expense Splitting - Fair, Simple, Transparent</p>
+<div class="card"><h3>1. Add Person</h3><input id="pname" placeholder="Name e.g. Rahul"><button onclick="addPerson()">Add Person</button><div id="people"></div></div>
+<div class="card"><h3>2. Add Expense</h3><input id="desc" placeholder="Description e.g. Dinner"><input id="amt" type="number" placeholder="Amount ₹"><select id="payer"></select><input id="split" placeholder="Split between (comma names, empty = all)"><button onclick="addExpense()">Add Expense</button><div id="expenses"></div></div>
+<div class="card"><h3>3. Balances & Settlement</h3><button onclick="calc()">Calculate Settlement</button><div id="result"></div></div>
+<script>
+let people=[],expenses=[];
+function addPerson(){let n=document.getElementById('pname').value.trim();if(!n)return alert('Name likh');if(people.includes(n))return alert('Already hai');people.push(n);document.getElementById('pname').value='';render();}
+function render(){document.getElementById('people').innerHTML=people.map(p=>`<span class="pill">${p}</span>`).join('');document.getElementById('payer').innerHTML=people.map(p=>`<option>${p}</option>`).join('');document.getElementById('expenses').innerHTML=expenses.map(e=>`<div>• ${e.desc}: ₹${e.amt} - Paid by ${e.payer} - Split: ${e.members.join(', ')}</div>`).join('');}
+function addExpense(){let d=document.getElementById('desc').value||'Expense';let a=parseFloat(document.getElementById('amt').value);let payer=document.getElementById('payer').value;if(!a||!payer)return alert('Amount aur Payer chahiye');let s=document.getElementById('split').value.trim();let members=s?s.split(',').map(x=>x.trim()).filter(Boolean):[...people];expenses.push({desc:d,amt:a,payer,members});render();}
+function calc(){if(!people.length)return alert('Pehle person add kar');let bal={};people.forEach(p=>bal[p]=0);expenses.forEach(e=>{let share=e.amt/e.members.length;e.members.forEach(m=>bal[m]-=share);bal[e.payer]+=e.amt;});let html='<h4>Balances:</h4>';people.forEach(p=>html+=`<div>${p}: ₹${bal[p].toFixed(2)} ${bal[p]>=0?'(lene hain)':'(dene hain)'}</div>`);html+='<h4>Settlement - Kaun kisko dega:</h4>';let debtors=people.filter(p=>bal[p]< -0.01).map(p=>({p,amt:-bal[p]})).sort((a,b)=>b.amt-a.amt);let creditors=people.filter(p=>bal[p]>0.01).map(p=>({p,amt:bal[p]})).sort((a,b)=>b.amt-a.amt);let i=0,j=0;while(i<debtors.length&&j<creditors.length){let pay=Math.min(debtors[i].amt,creditors[j].amt);html+=`<div class="settle">${debtors[i].p} ➜ ${creditors[j].p} : ₹${pay.toFixed(2)}</div>`;debtors[i].amt-=pay;creditors[j].amt-=pay;if(debtors[i].amt<0.01)i++;if(creditors[j].amt<0.01)j++;}if(!debtors.length)html+='<div>All settled! 🎉</div>';document.getElementById('result').innerHTML=html;}
+// demo data
+people=['Rahul','Priya','Aman'];expenses=[{desc:'Dinner',amt:900,payer:'Rahul',members:['Rahul','Priya','Aman']}];render();
+</script></body></html>
